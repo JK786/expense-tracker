@@ -1,0 +1,13 @@
+# Backend (Maven)
+expense-tracker-backend/target/
+
+# Frontend (Node/Vite)
+expense-tracker-frontend/node_modules/
+expense-tracker-frontend/dist/
+
+# OS/editor noise
+.DS_Store
+*.log
+
+# Local Claude Code tooling config (machine-specific, not app config)
+.claude/
