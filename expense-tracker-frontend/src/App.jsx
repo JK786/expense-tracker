@@ -12,6 +12,7 @@ const PAGE_SIZE = 10;
 export default function App() {
   const [expenses, setExpenses] = useState([]);
   const [total, setTotal] = useState(0);
+  const [totalCountOfExpenses, setTotalCountOfExpenses] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -40,6 +41,7 @@ export default function App() {
         const data = await fetchExpenses(page, PAGE_SIZE);
         setExpenses(data.expenses.items);
         setTotal(data.total);
+        setTotalCountOfExpenses(data.expenses.totalItems);
         setCurrentPage(data.expenses.currentPage);
         setTotalPages(data.expenses.pageNumber);
       } catch (err) {
@@ -143,7 +145,7 @@ export default function App() {
 
       </header>
 
-      <TotalSummary total={total} />
+      <TotalSummary total={total} totalCountOfExpenses={totalCountOfExpenses} />
 
       {loading ? (
         <p>Loading expenses…</p>
