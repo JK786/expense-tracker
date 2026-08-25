@@ -57,16 +57,6 @@ button.primary {
   font-weight: 600;
 }
 
-.error-banner {
-  background: #fef3f2;
-  color: #b42318;
-  border: 1px solid #fda29b;
-  border-radius: 6px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
-  font-size: 0.9rem;
-}
-
 .expense-list {
   list-style: none;
   margin: 0;
@@ -121,6 +111,11 @@ button.primary {
   border-color: #fda29b;
 }
 
+.expense-list__edit {
+  color: #16a34a;
+  border-color: #86efac;
+}
+
 .pagination {
   display: flex;
   justify-content: center;
@@ -173,14 +168,56 @@ button.primary {
   font-size: 0.95rem;
 }
 
-.form-error {
-  color: #b42318;
-  font-size: 0.85rem;
-  margin: 0 0 14px;
-}
-
 .modal__actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 280px;
+  max-width: 360px;
+  padding: 14px 40px 14px 16px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.18);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.toast--success {
+  background: #16a34a;
+}
+
+.toast--error {
+  background: #dc2626;
+}
+
+.toast__message {
+  flex: 1;
+}
+
+.toast__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.toast__close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
 }

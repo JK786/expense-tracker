@@ -34,6 +34,19 @@ export async function createExpense({ amount, remark }) {
   return body.data;
 }
 
+// PUT /expense/{id} takes the full expense object (same shape GET returns),
+// per the backend contract -- id/createdAt ride along but only amount/remark
+// are actually applied server-side.
+export async function updateExpense(expense) {
+  const response = await fetch(`${API_BASE_URL}/expense/${expense.id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(expense),
+  });
+  const body = await parseResponse(response);
+  return body.data;
+}
+
 export async function deleteExpense(id) {
   const response = await fetch(`${API_BASE_URL}/expense/${id}`, {
     method: 'DELETE',
