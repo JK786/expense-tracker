@@ -106,6 +106,12 @@ button.primary {
   white-space: nowrap;
 }
 
+.expense-list__amount_high {
+  font-weight: 600;
+  white-space: nowrap;
+  color: #b42318;
+}
+
 .expense-list__delete {
   color: #b42318;
   border-color: #fda29b;

@@ -13,7 +13,11 @@ export default function ExpenseList({ expenses, onEdit, onDelete, deletingId }) 
               {new Date(expense.createdAt).toLocaleString()}
             </span>
           </div>
-          <span className="expense-list__amount">{expense.amount}</span>
+
+          {expense.amount > 300 && <span className="expense-list__amount_high"> {expense.amount}</span>}
+
+          {expense.amount <= 300 && <span className="expense-list__amount"> {expense.amount}</span>}
+
           <button
             type="button"
             className="expense-list__delete"
