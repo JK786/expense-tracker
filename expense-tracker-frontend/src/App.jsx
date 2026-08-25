@@ -5,6 +5,7 @@ import ExpenseList from './components/ExpenseList';
 import Pagination from './components/Pagination';
 import ExpenseForm from './components/ExpenseForm';
 import Toast from './components/Toast';
+import ConfirmationPopup from './components/ConfirmationPopup'
 import './App.css';
 
 const PAGE_SIZE = 10;
@@ -22,6 +23,7 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false);
 
   const [deletingId, setDeletingId] = useState(null);
+  const [confirmationId, setConfirmationId] = useState(null)
 
   // Single-slot toast: a new call replaces whatever's currently showing.
   const [toast, setToast] = useState(null); // { message, type: 'success' | 'error' } | null
@@ -111,7 +113,13 @@ export default function App() {
     return handleAddExpense(payload);
   }
 
+  async function handlePreDelete(id) {
+    setConfirmationId(id);
+  }
+
   async function handleDelete(id) {
+    setConfirmationId(0)
+
     setDeletingId(id);
     try {
       const message = await deleteExpense(id); // backend's own confirmation message
@@ -166,6 +174,7 @@ export default function App() {
             onEdit={(expense) => setFormTarget(expense)}
             onDelete={handleDelete}
             deletingId={deletingId}
+            onPreDelete={handlePreDelete}
           />
           <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
         </>
@@ -182,6 +191,8 @@ export default function App() {
       )}
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={closeToast} />}
+
+      {confirmationId  && <ConfirmationPopup message="Are you sure you want to delete this row1?" confirmationId={confirmationId} onConfirm={handleDelete} onCancel={setConfirmationId}/>}
     </div>
   );
 }

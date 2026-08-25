@@ -1,4 +1,4 @@
-export default function ExpenseList({ expenses, onEdit, onDelete, deletingId }) {
+export default function ExpenseList({ expenses, onEdit, onDelete, deletingId,onPreDelete }) {
   if (expenses.length === 0) {
     return <p className="expense-list__empty">No expenses to show.</p>;
   }
@@ -21,7 +21,7 @@ export default function ExpenseList({ expenses, onEdit, onDelete, deletingId }) 
           <button
             type="button"
             className="expense-list__delete"
-            onClick={() => onDelete(expense.id)}
+            onClick={() => onPreDelete(expense.id)}
             disabled={deletingId === expense.id}
             aria-label={`Delete expense: ${expense.remark}`}
           >
