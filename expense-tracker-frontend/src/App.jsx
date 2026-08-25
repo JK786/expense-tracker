@@ -131,6 +131,12 @@ export default function App() {
     }
   }
 
+  //Functionality just to clear the screen in the FE , until refresh. 
+  async function clearScreen() {
+    console.log('Clearing');
+    setExpenses([]);
+  } 
+
   return (
     <div className="app">
       <header className="app__header">
@@ -141,6 +147,10 @@ export default function App() {
 
          <button type="button" className="primary" onClick={() => showToast('I do not know your name', 'success')}>
           What is my name?
+        </button>
+
+         <button type="button" className="primary" onClick={() => clearScreen()}>
+          Clear screen
         </button>
 
       </header>
