@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -102,6 +103,43 @@ class ExpenseControllerWebLayerTest {
                 .andExpect(jsonPath("$.errors[0]").value("amount: amount must not exceed 10000"));
 
         verifyNoInteractions(expenseService);
+    }
+
+    @Test
+    void putExpense_withValidPayload_returnsOkWithData() throws Exception {
+        ExpenseResponse serviceResponse = new ExpenseResponse(1L, 400L, "Updated rent", Instant.now());
+        when(expenseService.updateExpense(any(), any())).thenReturn(serviceResponse);
+
+        mockMvc.perform(put("/expense/{id}", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("id", 1, "amount", 400, "remark", "Updated rent", "createdAt", Instant.now()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.amount").value(400))
+                .andExpect(jsonPath("$.data.remark").value("Updated rent"))
+                .andExpect(jsonPath("$.errors").doesNotExist());
+    }
+
+    @Test
+    void putExpense_withAmountAboveLimit_isRejectedByValidationBeforeReachingService() throws Exception {
+        mockMvc.perform(put("/expense/{id}", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("id", 1, "amount", 10001, "remark", "Rent"))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value("amount: amount must not exceed 10000"));
+
+        verifyNoInteractions(expenseService);
+    }
+
+    @Test
+    void putExpense_withUnknownId_returnsNotFoundThroughExceptionHandler() throws Exception {
+        when(expenseService.updateExpense(any(), any())).thenThrow(new ExpenseNotFoundException(999999L));
+
+        mockMvc.perform(put("/expense/{id}", 999999L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("id", 999999, "amount", 100, "remark", "Rent"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.errors[0]").value("Expense not found with id: 999999"));
     }
 
     @Test

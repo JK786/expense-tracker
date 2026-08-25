@@ -4,6 +4,7 @@ import com.expensetracker.dto.ApiResponse;
 import com.expensetracker.dto.ExpenseListResponse;
 import com.expensetracker.dto.ExpenseRequest;
 import com.expensetracker.dto.ExpenseResponse;
+import com.expensetracker.dto.ExpenseUpdateRequest;
 import com.expensetracker.dto.SearchResponse;
 import com.expensetracker.service.ExpenseService;
 import org.junit.jupiter.api.Test;
@@ -67,6 +68,22 @@ class ExpenseControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(listResponse);
+    }
+
+    @Test
+    void updateExpense_returnsOkWithServiceResponseWrappedAsData() {
+        ExpenseUpdateRequest request = new ExpenseUpdateRequest();
+        request.setAmount(300L);
+        request.setRemark("Rent");
+
+        ExpenseResponse serviceResponse = new ExpenseResponse(1L, 300L, "Rent", Instant.now());
+        when(expenseService.updateExpense(1L, request)).thenReturn(serviceResponse);
+
+        ResponseEntity<ApiResponse<ExpenseResponse>> response = expenseController.updateExpense(1L, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody().getData()).isEqualTo(serviceResponse);
+        assertThat(response.getBody().getErrors()).isNull();
     }
 
     @Test

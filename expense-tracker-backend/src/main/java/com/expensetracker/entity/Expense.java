@@ -39,4 +39,11 @@ public class Expense {
         this.remark = remark;
         this.createdAt = Instant.now();
     }
+
+    // Deliberately not a blanket @Setter: id and createdAt are immutable
+    // once the expense exists, so only amount/remark are ever mutable.
+    public void updateDetails(Long amount, String remark) {
+        this.amount = amount;
+        this.remark = remark;
+    }
 }

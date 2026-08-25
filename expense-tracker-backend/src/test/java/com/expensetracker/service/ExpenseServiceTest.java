@@ -3,6 +3,7 @@ package com.expensetracker.service;
 import com.expensetracker.dto.ExpenseListResponse;
 import com.expensetracker.dto.ExpenseRequest;
 import com.expensetracker.dto.ExpenseResponse;
+import com.expensetracker.dto.ExpenseUpdateRequest;
 import com.expensetracker.entity.Expense;
 import com.expensetracker.exception.ExpenseNotFoundException;
 import com.expensetracker.repository.ExpenseRepository;
@@ -16,6 +17,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -68,6 +70,38 @@ class ExpenseServiceTest {
         assertThat(result.getExpenses().getCurrentPage()).isEqualTo(0);
         assertThat(result.getExpenses().getTotalItems()).isEqualTo(1);
         assertThat(result.getExpenses().getPageNumber()).isEqualTo(1); // total pages
+    }
+
+    @Test
+    void updateExpense_updatesDetailsAndReturnsMappedResponse() {
+        Expense existing = new Expense(100L, "Old remark");
+        ExpenseUpdateRequest request = new ExpenseUpdateRequest();
+        request.setAmount(200L);
+        request.setRemark("New remark");
+
+        when(expenseRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(expenseRepository.save(existing)).thenReturn(existing);
+
+        ExpenseResponse response = expenseService.updateExpense(1L, request);
+
+        assertThat(response.getAmount()).isEqualTo(200L);
+        assertThat(response.getRemark()).isEqualTo("New remark");
+        verify(expenseRepository).save(existing);
+    }
+
+    @Test
+    void updateExpense_throwsAndSkipsSaveWhenIdDoesNotExist() {
+        ExpenseUpdateRequest request = new ExpenseUpdateRequest();
+        request.setAmount(200L);
+        request.setRemark("New remark");
+
+        when(expenseRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> expenseService.updateExpense(999L, request))
+                .isInstanceOf(ExpenseNotFoundException.class)
+                .hasMessageContaining("999");
+
+        verify(expenseRepository, never()).save(any());
     }
 
     @Test

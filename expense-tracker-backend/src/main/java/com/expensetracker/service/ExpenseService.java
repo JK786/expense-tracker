@@ -3,6 +3,7 @@ package com.expensetracker.service;
 import com.expensetracker.dto.ExpenseListResponse;
 import com.expensetracker.dto.ExpenseRequest;
 import com.expensetracker.dto.ExpenseResponse;
+import com.expensetracker.dto.ExpenseUpdateRequest;
 import com.expensetracker.dto.SearchResponse;
 import com.expensetracker.entity.Expense;
 import com.expensetracker.exception.ExpenseNotFoundException;
@@ -37,6 +38,13 @@ public class ExpenseService {
 
         long total = expenseRepository.sumAllAmounts();
         return new ExpenseListResponse(total, search);
+    }
+
+    public ExpenseResponse updateExpense(Long id, ExpenseUpdateRequest request) {
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ExpenseNotFoundException(id));
+        expense.updateDetails(request.getAmount(), request.getRemark());
+        return ExpenseResponse.from(expenseRepository.save(expense));
     }
 
     public void deleteExpense(Long id) {
